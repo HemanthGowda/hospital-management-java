@@ -144,5 +144,93 @@ public class PatientUpdateRequestTest {
 
         assertFalse(violations.isEmpty());
     }
+     @Test
+    void rejectsIfLocalDateIsInNull() {
+
+        PatientRegisterRequest request = new PatientRegisterRequest("ullName",
+                "userid",
+                "1",
+                "abc",
+                null,
+                Gender.FEMALE,
+                "+15551230001",
+                "O+",
+                "Notes");
+        Set<ConstraintViolation<PatientRegisterRequest>> violations = validator.validate(request);
+
+        assertFalse(violations.isEmpty());
+    }
+     @Test
+    void rejectsIfMedicalNumberIsNull() {
+
+        String medi = null;
+        PatientRegisterRequest request = new PatientRegisterRequest("ullName",
+                "userid",
+                "1",
+                medi,
+                LocalDate.of(1815, 12, 10),
+                Gender.FEMALE,
+                "+15551230001",
+                "O+",
+                "Notes");
+        Set<ConstraintViolation<PatientRegisterRequest>> violations = validator.validate(request);
+
+        assertFalse(violations.isEmpty());
+    }
+     @Test
+    void rejectsIfuseridIsNull() {
+
+        String userid = null;
+        PatientRegisterRequest request = new PatientRegisterRequest("ullName",
+                userid,
+                "1",
+                "MRN-100002",
+                LocalDate.of(1815, 12, 10),
+                Gender.FEMALE,
+                "+15551230001",
+                "O+",
+                "Notes");
+        Set<ConstraintViolation<PatientRegisterRequest>> violations = validator.validate(request);
+
+        assertFalse(violations.isEmpty());
+    }
+
+    @Test
+    void rejectsIfDoctorIdNull() {
+
+        String doctorid = null;
+        PatientRegisterRequest request = new PatientRegisterRequest("fullName",
+                " 12",
+                doctorid,
+                "MRN-100002",
+                LocalDate.of(1815, 12, 10),
+                Gender.FEMALE,
+                "+15551230001",
+                "O+",
+                "Notes");
+        Set<ConstraintViolation<PatientRegisterRequest>> violations = validator.validate(request);
+
+        assertFalse(violations.isEmpty());
+    }
+    @Test
+    void rejectsIfPatientNameIsNull() {
+
+        String fullName = null;
+        PatientRegisterRequest request = new PatientRegisterRequest(fullName,
+                " ",
+                "Dr. Grace Hopper",
+                "MRN-100002",
+                LocalDate.of(1815, 12, 10),
+                Gender.FEMALE,
+                "+15551230001",
+                "O+",
+                "Notes");
+        Set<ConstraintViolation<PatientRegisterRequest>> violations = validator.validate(request);
+
+        assertFalse(violations.isEmpty());
+    }
 
 }
+
+
+
