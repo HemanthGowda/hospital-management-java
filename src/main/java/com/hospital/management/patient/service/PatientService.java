@@ -7,6 +7,7 @@ import com.hospital.management.doctor.service.DoctorMapper;
 import com.hospital.management.exception.BadRequestException;
 import com.hospital.management.exception.ConflictException;
 import com.hospital.management.exception.ResourceNotFoundException;
+import com.hospital.management.patient.dto.PatientDoctorResponse;
 import com.hospital.management.patient.dto.PatientRegisterRequest;
 import com.hospital.management.patient.dto.PatientResponse;
 import com.hospital.management.patient.dto.PatientUpdateRequest;
@@ -17,6 +18,9 @@ import com.hospital.management.patient.repository.PatientRepository;
 import com.hospital.management.user.model.Role;
 import com.hospital.management.user.model.UserDocument;
 import com.hospital.management.user.repository.UserRepository;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -129,6 +133,12 @@ public class PatientService {
 
         DoctorPatientResponse doctor = doctorMapper.toResponse(doc);
         return patientMapper.toResponse(patient, doctor);
+    }
+
+     public Page<PatientDoctorResponse> searchPatientsByName(String fullName, Pageable page) {
+
+        return patientDoctorRespsoitory.findByFullNameContainingOrderByFullNameAsc(fullName, page)
+                .map(patientMapper::toResponse);
     }
 
     private String normalizeMedicalRecordNumber(String medicalRecordNumber) {

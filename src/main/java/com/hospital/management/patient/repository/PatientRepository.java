@@ -1,6 +1,8 @@
 package com.hospital.management.patient.repository;
 
 import com.hospital.management.patient.model.PatientDocument;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import java.util.Optional;
 
@@ -15,4 +17,6 @@ public interface PatientRepository extends MongoRepository<PatientDocument, Stri
     Optional<PatientDocument> findById(String id);
 
     Optional<PatientDocument> findByPrimaryDoctorId(String primaryDoctorId);
+
+
 }

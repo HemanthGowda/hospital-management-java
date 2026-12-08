@@ -1,5 +1,7 @@
 package com.hospital.management.patient.service;
 
+import com.hospital.management.doctor.dto.DoctorPatientResponse;
+import com.hospital.management.doctor.dto.DoctorRegister;
 import com.hospital.management.doctor.dto.DoctorResponse;
 import com.hospital.management.doctor.model.DoctorDocument;
 import com.hospital.management.doctor.repository.DoctorRepository;
@@ -7,6 +9,7 @@ import com.hospital.management.doctor.service.DoctorMapper;
 import com.hospital.management.exception.BadRequestException;
 import com.hospital.management.exception.ConflictException;
 import com.hospital.management.exception.ResourceNotFoundException;
+import com.hospital.management.patient.dto.PatientDoctorResponse;
 import com.hospital.management.patient.dto.PatientRegisterRequest;
 import com.hospital.management.patient.dto.PatientResponse;
 import com.hospital.management.patient.dto.PatientUpdateRequest;
@@ -24,12 +27,18 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -301,6 +310,57 @@ class PatientServiceTest {
         PatientResponse view = patientService.viewPatient("1");
         assertThat(view.fullName()).isEqualTo("Ada Lovelace");
         assertThat(view.medicalRecordNumber()).isEqualTo("MRN-100002");
+
+    }
+    @Test
+    void searchUnregisteredDoctorDetailsByName() {
+
+        Pageable page = PageRequest.of(0, 1);
+        when(doctorRepository.findByFullNameContainingOrderByFullNameAsc("invalidName", page))
+                .thenReturn(Page.empty());
+
+        Page<PatientDoctorResponse> doc = patientService.searchPatientsByName("invalidName", page);
+        assertEquals(doc.getNumberOfElements(), 0);
+    }
+
+    @Test
+    void searchRegisteredDoctorDetialsByName() {
+
+        Pageable page = PageRequest.of(0, 1);
+         PatientRegisterRequest request = new PatientRegisterRequest(
+
+                "Ada Lovelace",
+                "123",
+                "doc-1",
+                "MRN-100002",
+                LocalDate.of(1815, 12, 10),
+                Gender.FEMALE,
+                "+15551230001",
+                "o+",
+                "Updated notes");
+
+        when(patientRepository.save(any(PatientDocument.class))).thenAnswer(invocation -> {
+            PatientDocument document = invocation.getArgument(0);
+            document.setId("1");
+            return document;
+        });
+        patientService.register(request);
+
+        ArgumentCaptor<PatientDocument> captor = ArgumentCaptor.forClass(PatientDocument.class);
+        verify(patientRepository).save(captor.capture());
+
+        PatientDocument saved = captor.getValue();
+
+        when(patientDoctorRespsoitory.findByFullNameContainingOrderByFullNameAsc("abc", page))
+                .thenReturn(new PageImpl<>(List.of(saved)));
+
+        Page<PatientDoctorResponse> search = patientService.searchPatientsByName("abc", page);
+
+        assertEquals(1, search.getTotalPages());
+        assertEquals(1, search.getNumberOfElements());
+        assertEquals(1, search.getTotalPages());
+        assertEquals("abc", search.getContent().get(0).fullName());
+        
 
     }
 

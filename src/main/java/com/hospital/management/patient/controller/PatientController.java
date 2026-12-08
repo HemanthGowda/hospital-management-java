@@ -1,6 +1,7 @@
 package com.hospital.management.patient.controller;
 
 import com.hospital.management.doctor.dto.DoctorResponse;
+import com.hospital.management.patient.dto.PatientDoctorResponse;
 import com.hospital.management.patient.dto.PatientRegisterRequest;
 import com.hospital.management.patient.dto.PatientResponse;
 import com.hospital.management.patient.dto.PatientUpdateRequest;
@@ -12,6 +13,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+
+import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,7 +23,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.data.domain.Pageable;
 
 @RestController
 @RequestMapping("/api/v1/patients")
@@ -72,6 +77,12 @@ public class PatientController {
 
     public PatientResponse viewPatient(@PathVariable String id) throws Exception {
         return patientService.viewPatient(id);
+    }
+
+    @GetMapping("/search")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR')")
+    public Page<PatientDoctorResponse> searchPatientsByName(@RequestParam String fullName, Pageable page) {
+        return patientService.searchPatientsByName(fullName, page);
     }
 
 }
