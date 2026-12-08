@@ -1,5 +1,6 @@
 package com.hospital.management.patient.controller;
 
+import com.hospital.management.doctor.dto.DoctorPatientResponse;
 import com.hospital.management.doctor.dto.DoctorResponse;
 import com.hospital.management.patient.dto.PatientDoctorResponse;
 import com.hospital.management.patient.dto.PatientRegisterRequest;
@@ -15,6 +16,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -79,10 +81,19 @@ public class PatientController {
         return patientService.viewPatient(id);
     }
 
-    @GetMapping("/search")
+    @GetMapping(value = "/search", produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR')")
-    public Page<PatientDoctorResponse> searchPatientsByName(@RequestParam String fullName, Pageable page) {
-        return patientService.searchPatientsByName(fullName, page);
+    @Operation(summary = "search doctors", description = "Displays doctors information. Requires ADMIN or existing DOCTOR or signed USER(PATIENT) role.")
+    @ApiResponse(responseCode = "200", description = "Doctor name found and details displayed", content = @Content(schema = @Schema(implementation = DoctorResponse.class)))
+
+    @ApiResponse(responseCode = "403", description = "Is unauthorized", content = @Content)
+
+    public Page<PatientDoctorResponse> searchPatientsByName(@RequestParam String fullName,
+            @RequestParam("page") int page,
+            @RequestParam("sizePerPage") int sizePerPage) {
+        Pageable pageable = PageRequest.of(page, sizePerPage);
+
+        return patientService.searchPatientsByName(fullName, pageable);
     }
 
 }
