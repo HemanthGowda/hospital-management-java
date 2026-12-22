@@ -418,4 +418,17 @@ class PatientServiceTest {
 
     }
 
+    @Test
+    void deleteFailsForEmptyPatientId() {
+        assertThatThrownBy(() -> patientService.deleteAPatient(""))
+                .isInstanceOf(ResourceNotFoundException.class);
+
+    }
+     @Test
+    void deleteFailsForNullPatientId() {
+        assertThatThrownBy(() -> patientService.deleteAPatient(null))
+                .isInstanceOf(ResourceNotFoundException.class);
+
+    }
+    
 }

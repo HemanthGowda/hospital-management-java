@@ -19,6 +19,7 @@ import com.hospital.management.user.model.Role;
 import com.hospital.management.user.model.UserDocument;
 import com.hospital.management.user.repository.UserRepository;
 
+import org.apache.commons.lang3.ObjectUtils.Null;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -143,10 +144,18 @@ public class PatientService {
     }
 
     public String deleteAPatient(String id) {
-        PatientDocument patient = patientRepository.findById(id)
+        if (id == null) {
+            throw new ResourceNotFoundException("patient id is null");
+        }
+        String patientId = id.trim();
+        if (patientId.isEmpty()) {
+            throw new ResourceNotFoundException("patient id is empty");
+        }
+
+        PatientDocument patient = patientRepository.findById(patientId)
                 .orElseThrow(() -> new ResourceNotFoundException("patient not found: " + id));
 
-        patientRepository.deleteById(id);
+        patientRepository.deleteById(patientId);
         return patient.getFullName();
     }
 
