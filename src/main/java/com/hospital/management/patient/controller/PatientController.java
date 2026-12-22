@@ -1,6 +1,8 @@
 package com.hospital.management.patient.controller;
 
+import com.hospital.management.doctor.dto.DoctorPatientResponse;
 import com.hospital.management.doctor.dto.DoctorResponse;
+import com.hospital.management.patient.dto.PatientDoctorResponse;
 import com.hospital.management.patient.dto.PatientRegisterRequest;
 import com.hospital.management.patient.dto.PatientResponse;
 import com.hospital.management.patient.dto.PatientUpdateRequest;
@@ -12,6 +14,9 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,7 +25,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.data.domain.Pageable;
 
 @RestController
 @RequestMapping("/api/v1/patients")
@@ -72,6 +79,21 @@ public class PatientController {
 
     public PatientResponse viewPatient(@PathVariable String id) throws Exception {
         return patientService.viewPatient(id);
+    }
+
+    @GetMapping(value = "/search", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR')")
+    @Operation(summary = "search doctors", description = "Displays doctors information. Requires ADMIN or existing DOCTOR or signed USER(PATIENT) role.")
+    @ApiResponse(responseCode = "200", description = "Doctor name found and details displayed", content = @Content(schema = @Schema(implementation = DoctorResponse.class)))
+
+    @ApiResponse(responseCode = "403", description = "Is unauthorized", content = @Content)
+
+    public Page<PatientDoctorResponse> searchPatientsByName(@RequestParam String fullName,
+            @RequestParam("page") int page,
+            @RequestParam("sizePerPage") int sizePerPage) {
+        Pageable pageable = PageRequest.of(page, sizePerPage);
+
+        return patientService.searchPatientsByName(fullName, pageable);
     }
 
 }
