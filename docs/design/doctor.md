@@ -339,7 +339,7 @@ The view shows the patient name, primary doctor, medical record number, date of 
 - Doctor and administrator: yes, for any chart
 - Anyone who is not signed in: no
 
-- path- /api/v1/doctors/search?name
+- path- /api/v1/patients/search?name
 
 - method->get
 
@@ -382,10 +382,10 @@ The hospital needs to know which chart is being removed.
 
 ## API sketch
 
-- path- /api/v1/doctors{id}
+- path- /api/v1/patients/{id}
 - method->Delete
 
-200- doctor found
+200- patient deleted
 400 - validation failed
 403- Is unauthorized
 401 - Missing or invalid token

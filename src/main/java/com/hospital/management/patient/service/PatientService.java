@@ -138,7 +138,7 @@ public class PatientService {
 
     public Page<PatientDoctorResponse> searchPatientsByName(String fullName, Pageable page) {
 
-        return patientDoctorRespsoitory.findByFullNameContainingOrderByFullNameAsc(fullName, page)
+        return patientRepository.findByFullNameContainingOrderByFullNameAsc(fullName, page)
                 .map(patientMapper::toResponse);
     }
 

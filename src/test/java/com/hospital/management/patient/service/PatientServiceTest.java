@@ -1,7 +1,5 @@
 package com.hospital.management.patient.service;
 
-import com.hospital.management.doctor.dto.DoctorPatientResponse;
-import com.hospital.management.doctor.dto.DoctorRegister;
 import com.hospital.management.doctor.dto.DoctorResponse;
 import com.hospital.management.doctor.model.DoctorDocument;
 import com.hospital.management.doctor.repository.DoctorRepository;
@@ -352,7 +350,7 @@ class PatientServiceTest {
 
         PatientDocument saved = captor.getValue();
 
-        when(patientDoctorRespsoitory.findByFullNameContainingOrderByFullNameAsc("abc", page))
+        when(patientRepository.findByFullNameContainingOrderByFullNameAsc("abc", page))
                 .thenReturn(new PageImpl<>(List.of(saved)));
 
         Page<PatientDoctorResponse> search = patientService.searchPatientsByName("abc", page);
@@ -411,6 +409,7 @@ class PatientServiceTest {
         assertEquals("Ada Lovelace", response1);
 
     }
+
     @Test
     void deleteFailsForUnregisteredPatient() {
         when(patientRepository.findById("invalidId")).thenReturn(Optional.empty());

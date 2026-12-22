@@ -1,6 +1,5 @@
 package com.hospital.management.patient.controller;
 
-import com.hospital.management.doctor.dto.DoctorPatientResponse;
 import com.hospital.management.doctor.dto.DoctorResponse;
 import com.hospital.management.patient.dto.PatientDoctorResponse;
 import com.hospital.management.patient.dto.PatientRegisterRequest;
@@ -97,7 +96,7 @@ public class PatientController {
         return patientService.searchPatientsByName(fullName, pageable);
     }
 
-    @DeleteMapping(value = "/patients/{id}")
+    @DeleteMapping(value = "/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR')")
     @Operation(summary = "delete a patient", description = "delete patient details. Requires ADMIN or existing DOCTOR role.")
     @ApiResponse(responseCode = "200", description = "patient deleted", content = @Content(schema = @Schema(implementation = DoctorResponse.class)))
