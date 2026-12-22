@@ -1,6 +1,8 @@
 package com.hospital.management.patient.controller;
 
 import com.hospital.management.doctor.dto.DoctorResponse;
+import com.hospital.management.patient.dto.PatientAppointmentRequest;
+import com.hospital.management.patient.dto.PatientAppointmentResponse;
 import com.hospital.management.patient.dto.PatientDoctorResponse;
 import com.hospital.management.patient.dto.PatientRegisterRequest;
 import com.hospital.management.patient.dto.PatientResponse;
@@ -107,5 +109,16 @@ public class PatientController {
     public String deleteAPatient(@PathVariable("id") String id) {
         return patientService.deleteAPatient(id);
 
+    }
+
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("hasAnyRole('Patient')")
+    @Operation(summary = "Resgister a patient", description = "book an appointment for a patient . Requires Patientrole.")
+    @ApiResponse(responseCode = "200", description = "Patient appointment booked", content = @Content(schema = @Schema(implementation = PatientResponse.class)))
+    @ApiResponse(responseCode = "400", description = "Validation failed", content = @Content)
+    @ApiResponse(responseCode = "401", description = "Missing or invalid token", content = @Content)
+    @ApiResponse(responseCode = "403", description = "Insufficient role", content = @Content)
+    public PatientAppointmentResponse bookAnAppointment(@Valid @RequestBody PatientAppointmentRequest request) {
+        return patientService.bookAnAppointement(request);
     }
 }

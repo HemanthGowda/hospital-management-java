@@ -1,8 +1,10 @@
 package com.hospital.management.patient.service;
 
 import com.hospital.management.doctor.dto.DoctorPatientResponse;
+import com.hospital.management.patient.dto.PatientAppointmentResponse;
 import com.hospital.management.patient.dto.PatientDoctorResponse;
 import com.hospital.management.patient.dto.PatientResponse;
+import com.hospital.management.patient.model.PatientAppointmentDocument;
 import com.hospital.management.patient.model.PatientDocument;
 import org.springframework.stereotype.Component;
 
@@ -35,5 +37,13 @@ public class PatientMapper {
                 document.getPhone(),
                 document.getBloodGroup(),
                 document.getNotes());
+    }
+
+    public PatientAppointmentResponse toResponse(PatientAppointmentDocument document) {
+        return new PatientAppointmentResponse(
+                document.getId(),
+                document.getDoctorName(),
+                document.getReason(),
+                document.getTime());
     }
 }

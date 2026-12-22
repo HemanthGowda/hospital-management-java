@@ -7,13 +7,17 @@ import com.hospital.management.doctor.service.DoctorMapper;
 import com.hospital.management.exception.BadRequestException;
 import com.hospital.management.exception.ConflictException;
 import com.hospital.management.exception.ResourceNotFoundException;
+import com.hospital.management.patient.dto.PatientAppointmentRequest;
+import com.hospital.management.patient.dto.PatientAppointmentResponse;
 import com.hospital.management.patient.dto.PatientDoctorResponse;
 import com.hospital.management.patient.dto.PatientRegisterRequest;
 import com.hospital.management.patient.dto.PatientResponse;
 import com.hospital.management.patient.dto.PatientUpdateRequest;
 import com.hospital.management.patient.model.Gender;
+import com.hospital.management.patient.model.PatientAppointmentDocument;
 import com.hospital.management.patient.model.PatientDoctorDocument;
 import com.hospital.management.patient.model.PatientDocument;
+import com.hospital.management.patient.repository.PatientAppointmentRepository;
 import com.hospital.management.patient.repository.PatientDoctorRespsoitory;
 import com.hospital.management.patient.repository.PatientRepository;
 import com.hospital.management.user.model.UserDocument;
@@ -31,6 +35,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -55,11 +60,13 @@ class PatientServiceTest {
     private UserRepository userRepository;
     @Mock
     private PatientDoctorRespsoitory patientDoctorRespsoitory;
+    @Mock
+    private PatientAppointmentRepository patientAppointmentRespsoitory;
 
     @BeforeEach
     void setUp() {
         patientService = new PatientService(patientRepository, new PatientMapper(), doctorRepository, userRepository,
-                patientDoctorRespsoitory, new DoctorMapper());
+                patientDoctorRespsoitory, new DoctorMapper(), patientAppointmentRespsoitory);
     }
 
     @Test
@@ -424,11 +431,74 @@ class PatientServiceTest {
                 .isInstanceOf(ResourceNotFoundException.class);
 
     }
-     @Test
+
+    @Test
     void deleteFailsForNullPatientId() {
         assertThatThrownBy(() -> patientService.deleteAPatient(null))
                 .isInstanceOf(ResourceNotFoundException.class);
 
     }
-    
+
+    @Test
+    void bookAnAppointement() {
+        DoctorDocument doc = new DoctorDocument();
+        doc.setId("doc-1");
+        doc.setfullName("abc");
+
+        LocalTime time = LocalTime.now();
+
+        PatientDocument patient = new PatientDocument();
+        patient.setId("1");
+
+        PatientAppointmentRequest appointmemt = new PatientAppointmentRequest(
+                "1",
+                "abc",
+                "gavshga",
+                time);
+        when(patientRepository.existsById("1")).thenReturn(true);
+        when(doctorRepository.existsByFullName("abc")).thenReturn(true);
+        // when(patientAppointmentRespsoitory.findById("1")).thenReturn(Optional.of(appointmemt));
+        when(patientAppointmentRespsoitory.save(any(PatientAppointmentDocument.class))).thenAnswer(invocation -> {
+            PatientAppointmentDocument document = invocation.getArgument(0);
+            document.setId("1");
+            return document;
+        });
+
+        PatientAppointmentResponse response = patientService.bookAnAppointement(appointmemt);
+
+        ArgumentCaptor<PatientAppointmentDocument> captor = ArgumentCaptor.forClass(PatientAppointmentDocument.class);
+        verify(patientAppointmentRespsoitory).save(captor.capture());
+
+        PatientAppointmentDocument saved = captor.getValue();
+
+        assertThat(response.id()).isEqualTo("1");
+        assertThat(response.doctorName()).isEqualTo("abc");
+
+    }
+
+    @Test
+    void patientAppointmentFailsForInvalidPatientId() {
+        when(patientRepository.existsById("1")).thenReturn(false);
+        LocalTime time = LocalTime.now();
+        assertThatThrownBy(() -> patientService.bookAnAppointement(
+                new PatientAppointmentRequest("1",
+                        "abc",
+                        "gavshga",
+                        time)))
+
+                .hasMessageContaining("patient not found");
+    }
+
+    @Test
+    void patientAppointmentFailsForInvalidDoctorName() {
+        when(doctorRepository.existsByFullName("abcss")).thenReturn(false);
+        LocalTime time = LocalTime.now();
+        assertThatThrownBy(() -> patientService.bookAnAppointement(
+                new PatientAppointmentRequest("1",
+                        "abcss",
+                        "gavshga",
+                        time)))
+
+                .hasMessageContaining("doctor not found");
+    }
 }
