@@ -7,12 +7,16 @@ import com.hospital.management.doctor.service.DoctorMapper;
 import com.hospital.management.exception.BadRequestException;
 import com.hospital.management.exception.ConflictException;
 import com.hospital.management.exception.ResourceNotFoundException;
+import com.hospital.management.patient.dto.PatientAppointmentRequest;
+import com.hospital.management.patient.dto.PatientAppointmentResponse;
 import com.hospital.management.patient.dto.PatientDoctorResponse;
 import com.hospital.management.patient.dto.PatientRegisterRequest;
 import com.hospital.management.patient.dto.PatientResponse;
 import com.hospital.management.patient.dto.PatientUpdateRequest;
+import com.hospital.management.patient.model.PatientAppointmentDocument;
 import com.hospital.management.patient.model.PatientDoctorDocument;
 import com.hospital.management.patient.model.PatientDocument;
+import com.hospital.management.patient.repository.PatientAppointmentRepository;
 import com.hospital.management.patient.repository.PatientDoctorRespsoitory;
 import com.hospital.management.patient.repository.PatientRepository;
 import com.hospital.management.user.model.Role;
@@ -24,9 +28,13 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.sql.Date;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 @Service
 public class PatientService {
@@ -37,17 +45,19 @@ public class PatientService {
     private final UserRepository userRepository;
     private final PatientDoctorRespsoitory patientDoctorRespsoitory;
     private final DoctorMapper doctorMapper;
+    private final PatientAppointmentRepository patientAppointmentRepository;
 
     public PatientService(PatientRepository patientRepository, PatientMapper patientMapper,
             DoctorRepository doctorRepository, UserRepository userRepository,
             PatientDoctorRespsoitory patientDoctorRespsoitory,
-            DoctorMapper doctorMapper) {
+            DoctorMapper doctorMapper, PatientAppointmentRepository patientAppointmentRepository) {
         this.patientRepository = patientRepository;
         this.patientMapper = patientMapper;
         this.doctorRepository = doctorRepository;
         this.userRepository = userRepository;
         this.patientDoctorRespsoitory = patientDoctorRespsoitory;
         this.doctorMapper = doctorMapper;
+        this.patientAppointmentRepository = patientAppointmentRepository;
     }
 
     public PatientResponse update(String patientId, PatientUpdateRequest request) {
@@ -157,6 +167,30 @@ public class PatientService {
 
         patientRepository.deleteById(patientId);
         return patient.getFullName();
+    }
+
+    public PatientAppointmentResponse bookAnAppointement(PatientAppointmentRequest request) {
+        boolean patientexists = patientRepository.existsById(request.id());
+        if (patientexists == false) {
+            throw new ResourceNotFoundException("patient not found");
+        }
+        boolean doctor = doctorRepository.existsByFullName(request.doctorName());
+        if (doctor == false) {
+            throw new ResourceNotFoundException("doctor not found");
+        }
+
+        LocalTime present = LocalTime.now();
+        if (request.time().isBefore(present)) {
+            throw new BadRequestException("wrong time");
+        }
+        PatientAppointmentDocument patient1 = new PatientAppointmentDocument();
+        patient1.setId(request.id());
+        patient1.setDoctorName(request.doctorName());
+        patient1.setReason(request.reason());
+        patient1.setTime(request.time());
+        PatientAppointmentDocument saved = patientAppointmentRepository.save(patient1);
+        return patientMapper.toResponse(saved);
+
     }
 
     private String normalizeMedicalRecordNumber(String medicalRecordNumber) {
