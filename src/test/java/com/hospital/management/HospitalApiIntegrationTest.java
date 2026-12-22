@@ -431,6 +431,47 @@ class HospitalApiIntegrationTest extends MongoTestcontainersConfig {
   }
 
   @Test
+  void adminCanSearchPatients() throws Exception {
+    String adminToken = login("admin@hospital.local", "ChangeMe123!");
+    mockMvc.perform(get("/api/v1//patients/search")
+        .param("fullName", "doctor")
+        .param("page", "0")
+        .param("sizePerPage", "2")
+        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+        .contentType(MediaType.APPLICATION_JSON))
+
+        .andExpect(status().isOk());
+
+  }
+
+  @Test
+  void doctorCanSearchPatients() throws Exception {
+    String doctorToken = login("doctor@hospital.local", "DoctorPass1");
+
+    mockMvc.perform(get("/api/v1/patients/search")
+        .param("fullName", "doctor")
+        .param("page", "0")
+        .param("sizePerPage", "2")
+        .header(HttpHeaders.AUTHORIZATION, "Bearer " + doctorToken)
+        .contentType(MediaType.APPLICATION_JSON))
+
+        .andExpect(status().isOk());
+
+  }
+
+  @Test
+  void searchPatientsRequiresAuthentication() throws Exception {
+    mockMvc.perform(get("/api/v1/patients/search")
+        .param("fullName", "doctor")
+        .param("page", "0")
+        .param("sizePerPage", "2")
+        .contentType(MediaType.APPLICATION_JSON))
+
+        .andExpect(status().isUnauthorized());
+
+  }
+
+  @Test
   void adminCanUpdateADoctor() throws Exception {
     String adminToken = login("admin@hospital.local", "ChangeMe123!");
 
@@ -543,6 +584,51 @@ class HospitalApiIntegrationTest extends MongoTestcontainersConfig {
   @Test
   void deleteDoctorRequiresAuthentication() throws Exception {
     mockMvc.perform(delete("/api/v1/doctors/{id}", doctorId)
+        .contentType(MediaType.APPLICATION_JSON)
+        .content(validUpdatePayload()))
+        .andExpect(status().isUnauthorized());
+
+  }
+
+  @Test
+  void adminCanDeleteAPatient() throws Exception {
+
+    String adminToken = login("admin@hospital.local", "ChangeMe123!");
+    mockMvc.perform(delete("/api/v1/patients/{id}", patientId)
+        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+        .contentType(MediaType.APPLICATION_JSON))
+
+        .andExpect(status().isOk());
+
+  }
+
+  @Test
+  void doctorCanDeleteAPatient() throws Exception {
+
+    String doctorToken = login("doctor@hospital.local", "DoctorPass1");
+    mockMvc.perform(delete("/api/v1/patients/{id}", patientId)
+        .header(HttpHeaders.AUTHORIZATION, "Bearer " + doctorToken)
+        .contentType(MediaType.APPLICATION_JSON))
+
+        .andExpect(status().isOk());
+
+  }
+
+  @Test
+  void patientCannnotDeleteAPatient() throws Exception {
+
+    String patientToken = login("patient@hospital.local", "PatientPass1");
+    mockMvc.perform(delete("/api/v1/doctors/{id}", patientId)
+        .header(HttpHeaders.AUTHORIZATION, "Bearer " + patientToken)
+        .contentType(MediaType.APPLICATION_JSON))
+
+        .andExpect(status().isForbidden());
+
+  }
+
+  @Test
+  void deletePatientRequiresAuthentication() throws Exception {
+    mockMvc.perform(delete("/api/v1/doctors/{id}", patientId)
         .contentType(MediaType.APPLICATION_JSON)
         .content(validUpdatePayload()))
         .andExpect(status().isUnauthorized());

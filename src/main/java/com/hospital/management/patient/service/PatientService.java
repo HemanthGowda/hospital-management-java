@@ -19,11 +19,13 @@ import com.hospital.management.user.model.Role;
 import com.hospital.management.user.model.UserDocument;
 import com.hospital.management.user.repository.UserRepository;
 
+import org.apache.commons.lang3.ObjectUtils.Null;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Locale;
 
 @Service
@@ -135,10 +137,26 @@ public class PatientService {
         return patientMapper.toResponse(patient, doctor);
     }
 
-     public Page<PatientDoctorResponse> searchPatientsByName(String fullName, Pageable page) {
+    public Page<PatientDoctorResponse> searchPatientsByName(String fullName, Pageable page) {
 
-        return patientDoctorRespsoitory.findByFullNameContainingOrderByFullNameAsc(fullName, page)
+        return patientRepository.findByFullNameContainingOrderByFullNameAsc(fullName, page)
                 .map(patientMapper::toResponse);
+    }
+
+    public String deleteAPatient(String id) {
+        if (id == null) {
+            throw new ResourceNotFoundException("patient id is null");
+        }
+        String patientId = id.trim();
+        if (patientId.isEmpty()) {
+            throw new ResourceNotFoundException("patient id is empty");
+        }
+
+        PatientDocument patient = patientRepository.findById(patientId)
+                .orElseThrow(() -> new ResourceNotFoundException("patient not found: " + id));
+
+        patientRepository.deleteById(patientId);
+        return patient.getFullName();
     }
 
     private String normalizeMedicalRecordNumber(String medicalRecordNumber) {

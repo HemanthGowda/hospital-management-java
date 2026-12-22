@@ -1,7 +1,5 @@
 package com.hospital.management.patient.service;
 
-import com.hospital.management.doctor.dto.DoctorPatientResponse;
-import com.hospital.management.doctor.dto.DoctorRegister;
 import com.hospital.management.doctor.dto.DoctorResponse;
 import com.hospital.management.doctor.model.DoctorDocument;
 import com.hospital.management.doctor.repository.DoctorRepository;
@@ -312,6 +310,7 @@ class PatientServiceTest {
         assertThat(view.medicalRecordNumber()).isEqualTo("MRN-100002");
 
     }
+
     @Test
     void searchUnregisteredDoctorDetailsByName() {
 
@@ -327,7 +326,7 @@ class PatientServiceTest {
     void searchRegisteredDoctorDetialsByName() {
 
         Pageable page = PageRequest.of(0, 1);
-         PatientRegisterRequest request = new PatientRegisterRequest(
+        PatientRegisterRequest request = new PatientRegisterRequest(
 
                 "Ada Lovelace",
                 "123",
@@ -351,7 +350,7 @@ class PatientServiceTest {
 
         PatientDocument saved = captor.getValue();
 
-        when(patientDoctorRespsoitory.findByFullNameContainingOrderByFullNameAsc("abc", page))
+        when(patientRepository.findByFullNameContainingOrderByFullNameAsc("abc", page))
                 .thenReturn(new PageImpl<>(List.of(saved)));
 
         Page<PatientDoctorResponse> search = patientService.searchPatientsByName("abc", page);
@@ -360,8 +359,76 @@ class PatientServiceTest {
         assertEquals(1, search.getNumberOfElements());
         assertEquals(1, search.getTotalPages());
         assertEquals("abc", search.getContent().get(0).fullName());
-        
 
     }
 
+    @Test
+    void deleteExistingPatient() {
+
+        DoctorDocument doctor = new DoctorDocument();
+        doctor.setId("doc-1");
+        doctor.setfullName("Dr. Grace Hopper");
+
+        UserDocument user = new UserDocument();
+        user.setId("123");
+
+        PatientDoctorDocument pat = new PatientDoctorDocument();
+        pat.setDoctorId("doc-1");
+        pat.setPatientId("1");
+
+        PatientRegisterRequest request = new PatientRegisterRequest(
+
+                "Ada Lovelace",
+                "123",
+                "doc-1",
+                "MRN-100002",
+                LocalDate.of(1815, 12, 10),
+                Gender.FEMALE,
+                "+15551230001",
+                "o+",
+                "Updated notes");
+
+        when(userRepository.findById("123")).thenReturn(Optional.of(user));
+        when(doctorRepository.findById("doc-1")).thenReturn(Optional.of(doctor));
+
+        when(patientRepository.existsByMedicalRecordNumber("MRN-100002")).thenReturn(false);
+        when(patientRepository.save(any(PatientDocument.class))).thenAnswer(invocation -> {
+            PatientDocument document = invocation.getArgument(0);
+            document.setId("1");
+            return document;
+        });
+        PatientResponse response = patientService.register(request);
+
+        ArgumentCaptor<PatientDocument> captor = ArgumentCaptor.forClass(PatientDocument.class);
+        verify(patientRepository).save(captor.capture());
+
+        PatientDocument saved = captor.getValue();
+        when(patientRepository.findById("1")).thenReturn(Optional.of(saved));
+
+        String response1 = patientService.deleteAPatient("1");
+        assertEquals("Ada Lovelace", response1);
+
+    }
+
+    @Test
+    void deleteFailsForUnregisteredPatient() {
+        when(patientRepository.findById("invalidId")).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> patientService.deleteAPatient("invalidId"))
+                .isInstanceOf(ResourceNotFoundException.class);
+
+    }
+
+    @Test
+    void deleteFailsForEmptyPatientId() {
+        assertThatThrownBy(() -> patientService.deleteAPatient(""))
+                .isInstanceOf(ResourceNotFoundException.class);
+
+    }
+     @Test
+    void deleteFailsForNullPatientId() {
+        assertThatThrownBy(() -> patientService.deleteAPatient(null))
+                .isInstanceOf(ResourceNotFoundException.class);
+
+    }
+    
 }

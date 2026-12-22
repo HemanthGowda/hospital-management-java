@@ -1,6 +1,5 @@
 package com.hospital.management.patient.controller;
 
-import com.hospital.management.doctor.dto.DoctorPatientResponse;
 import com.hospital.management.doctor.dto.DoctorResponse;
 import com.hospital.management.patient.dto.PatientDoctorResponse;
 import com.hospital.management.patient.dto.PatientRegisterRequest;
@@ -19,6 +18,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -96,4 +96,16 @@ public class PatientController {
         return patientService.searchPatientsByName(fullName, pageable);
     }
 
+    @DeleteMapping(value = "/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR')")
+    @Operation(summary = "delete a patient", description = "delete patient details. Requires ADMIN or existing DOCTOR role.")
+    @ApiResponse(responseCode = "200", description = "patient deleted", content = @Content(schema = @Schema(implementation = DoctorResponse.class)))
+    @ApiResponse(responseCode = "400", description = "Validation failed", content = @Content)
+    @ApiResponse(responseCode = "403", description = "Insufficient role", content = @Content)
+    @ApiResponse(responseCode = "404", description = "patient not found", content = @Content)
+
+    public String deleteAPatient(@PathVariable("id") String id) {
+        return patientService.deleteAPatient(id);
+
+    }
 }
