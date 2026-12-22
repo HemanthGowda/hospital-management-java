@@ -24,6 +24,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Locale;
 
 @Service
@@ -135,10 +136,18 @@ public class PatientService {
         return patientMapper.toResponse(patient, doctor);
     }
 
-     public Page<PatientDoctorResponse> searchPatientsByName(String fullName, Pageable page) {
+    public Page<PatientDoctorResponse> searchPatientsByName(String fullName, Pageable page) {
 
         return patientDoctorRespsoitory.findByFullNameContainingOrderByFullNameAsc(fullName, page)
                 .map(patientMapper::toResponse);
+    }
+
+    public String deleteAPatient(String id) {
+        PatientDocument patient = patientRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("patient not found: " + id));
+
+        patientRepository.deleteById(id);
+        return patient.getFullName();
     }
 
     private String normalizeMedicalRecordNumber(String medicalRecordNumber) {

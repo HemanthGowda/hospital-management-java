@@ -318,3 +318,74 @@ The view shows the patient name, primary doctor, medical record number, date of 
 403- Is unauthorized
 401 - Missing or invalid token
 404-patient not found
+
+# task 9
+
+# Search patients
+
+A doctor or an administrator needs to search patents charts without already knowing which record to open.
+
+# Requirement
+
+A doctor or an administrator can page through charts and narrow the list by patient name or medical record number.
+
+## Information
+
+The view shows the patient name, primary doctor, medical record number, date of birth, gender, phone, blood group, and notes. Empty optional fields are shown as empty.
+
+## Who may do this
+
+- Patient: yes, for their own chart only
+- Doctor and administrator: yes, for any chart
+- Anyone who is not signed in: no
+
+- path- /api/v1/doctors/search?name
+
+- method->get
+
+200- patient found
+400 - validation failed
+403- Is unauthorized
+401 - Missing or invalid token
+404-patient not found
+
+# task 10
+
+# Remove a patient chart
+
+## Who this is for
+
+A doctor or an administrator needs to take a chart off file when the hospital no longer keeps it.
+
+## Requirement
+
+A doctor or an administrator can remove a chart that has no upcoming appointment. After removal, that chart cannot be found.
+
+## Information
+
+The hospital needs to know which chart is being removed.
+
+## Who may do this
+
+- Doctor and administrator: yes
+- Patient: no
+- Anyone who is not signed in: no
+
+## Rules
+
+- The chart must already exist. An unknown chart is refused.
+- An upcoming appointment is one that is still scheduled and whose time has not yet passed.
+- Removal is refused while any upcoming appointment belongs to that patient. The chart and those appointments stay as they are.
+- A chart whose appointments are all cancelled, or are all in the past, may be removed.
+- After a successful removal, a search and a direct view no longer find that chart.
+- A refused attempt leaves the chart unchanged.
+
+## API sketch
+
+- path- /api/v1/doctors{id}
+- method->Delete
+
+200- doctor found
+400 - validation failed
+403- Is unauthorized
+401 - Missing or invalid token
