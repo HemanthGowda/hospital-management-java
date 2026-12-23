@@ -697,13 +697,12 @@ class HospitalApiIntegrationTest extends MongoTestcontainersConfig {
   void patientCannotCancelAnotherPatientAppointment() throws Exception {
 
     String patientToken = login("patient1@hospital.local", "PatientPass2");
-      mockMvc.perform(delete("/api/v1/patients/appointment/{id}", patientId)
-          .header(HttpHeaders.AUTHORIZATION, "Bearer " + patientToken)
-          .contentType(MediaType.APPLICATION_JSON)
-          .content(validUpdatePayload()))
-          .andExpect(status().isForbidden());
-     
-    
+    mockMvc.perform(delete("/api/v1/patients/appointment/{id}", patientId)
+        .header(HttpHeaders.AUTHORIZATION, "Bearer " + patientToken)
+        .contentType(MediaType.APPLICATION_JSON)
+        .content(validUpdatePayload()))
+        .andExpect(status().isForbidden());
+
   }
 
   @Test

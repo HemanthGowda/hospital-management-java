@@ -16,8 +16,6 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
-import java.nio.file.AccessDeniedException;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
@@ -133,7 +131,7 @@ public class PatientController {
     @ApiResponse(responseCode = "400", description = "Validation failed", content = @Content)
     @ApiResponse(responseCode = "401", description = "Missing or invalid token", content = @Content)
     @ApiResponse(responseCode = "403", description = "Insufficient role", content = @Content)
-    public String cancelAnAppointment(String senderId, @PathVariable("id") String id) throws AccessDeniedException {
+    public String cancelAnAppointment(String senderId, @PathVariable("id") String id) {
         return patientService.cancelAnAppointment(id);
     }
 }
