@@ -125,10 +125,8 @@ public class PatientController {
     }
 
     @DeleteMapping(value = "/appointment/{id}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    // @PreAuthorize("hasAnyRole('PATIENT','DOCTOR','ADMIN')")
-    // @PreAuthorize(value = "hasAuthority('ADMIN','DOCTOR')"
-    // + "or authentication.principal.equals(#post.user) ")
-    @PreAuthorize(value = "hasRole('PATIENT')" + "and authentication.principal.equals(#patientId) ")
+
+    @PreAuthorize(value = "hasAnyRole('PATIENT','ADMIN','DOCTOR')" + "and authentication.principal.equals(#patientId) ")
 
     @Operation(summary = "cancel an appointment", description = "cancel an appointment for a patient . Requires Patient,doctor,admin role.")
     @ApiResponse(responseCode = "200", description = "Patient appointment cancelled", content = @Content(schema = @Schema(implementation = PatientAppointmentResponse.class)))

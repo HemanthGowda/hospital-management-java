@@ -504,7 +504,7 @@ class PatientServiceTest {
     }
 
     @Test
-    void cancelAnAppointement() throws AccessDeniedException {
+    void cancelAnAppointement() {
         DoctorDocument doc = new DoctorDocument();
         doc.setId("doc-1");
         doc.setfullName("abc");

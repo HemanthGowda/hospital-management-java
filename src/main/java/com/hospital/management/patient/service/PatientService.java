@@ -210,8 +210,6 @@ public class PatientService {
         return patient.getId();
     }
 
-    
-
     private String normalizeMedicalRecordNumber(String medicalRecordNumber) {
         return medicalRecordNumber.replace(" ", "").trim().toUpperCase(Locale.ROOT);
     }
