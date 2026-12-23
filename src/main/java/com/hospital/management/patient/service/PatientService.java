@@ -179,10 +179,10 @@ public class PatientService {
             throw new ResourceNotFoundException("doctor not found");
         }
 
-        LocalTime present = LocalTime.now();
-        if (request.time().isBefore(present)) {
-            throw new BadRequestException("wrong time");
-        }
+        // LocalTime present = LocalTime.now();
+        // if (request.time().isBefore(present)) {
+        //     throw new BadRequestException("wrong time");
+        // }
         PatientAppointmentDocument patient1 = new PatientAppointmentDocument();
         patient1.setId(request.id());
         patient1.setDoctorName(request.doctorName());
@@ -206,7 +206,7 @@ public class PatientService {
          PatientAppointmentDocument patient = patientAppointmentRepository.findById(appointmentId)
                 .orElseThrow(() -> new ResourceNotFoundException("appointment not found: " + appointmentId));
 
-        patientRepository.deleteById(appointmentId);
+        patientAppointmentRepository.deleteById(appointmentId);
         return patient.getId();
 
 
