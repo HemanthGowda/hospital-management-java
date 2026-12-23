@@ -193,6 +193,24 @@ public class PatientService {
 
     }
 
+
+    public String cancelAnAppointment(String id){
+        if(id==null){
+            throw new BadRequestException("id must not be null");
+        }
+        String appointmentId=id.trim();
+
+        if(appointmentId.isEmpty()){
+            throw new BadRequestException("id is required");
+        }
+         PatientAppointmentDocument patient = patientAppointmentRepository.findById(appointmentId)
+                .orElseThrow(() -> new ResourceNotFoundException("appointment not found: " + appointmentId));
+
+        patientRepository.deleteById(appointmentId);
+        return patient.getId();
+
+
+    }
     private String normalizeMedicalRecordNumber(String medicalRecordNumber) {
         return medicalRecordNumber.replace(" ", "").trim().toUpperCase(Locale.ROOT);
     }

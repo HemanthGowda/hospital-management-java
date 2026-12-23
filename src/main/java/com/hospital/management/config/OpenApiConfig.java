@@ -34,6 +34,7 @@ public class OpenApiConfig {
                                                                 - DELETE /api/v1/patients/{id} -patient deletion(ADMIN,DOCTOR)
                                                                 - GET  /api/v1/patients/search?name -search patients(ADMIN,DOCTOR,PATIENT)
                                                                 - POST /api/v1/patients -public patient appoinmentbooking(PATIENT)
+                                                                - DELETE /api/v1/patients/appointment/{id} -patient  appointment deletion(ADMIN,DOCTOR,PATIENT)
 
                                                                 The Doctor resource is intentionally left unimplemented for interns.
                                                                 """)

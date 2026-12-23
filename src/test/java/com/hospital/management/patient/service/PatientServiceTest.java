@@ -501,4 +501,62 @@ class PatientServiceTest {
 
                 .hasMessageContaining("doctor not found");
     }
+
+    @Test
+    void cancelAnAppointement() {
+        DoctorDocument doc = new DoctorDocument();
+        doc.setId("doc-1");
+        doc.setfullName("abc");
+
+        LocalTime time = LocalTime.now();
+
+        PatientDocument patient = new PatientDocument();
+        patient.setId("1");
+
+        PatientAppointmentRequest appointmemt = new PatientAppointmentRequest(
+                "1",
+                "abc",
+                "gavshga",
+                time);
+        when(patientRepository.existsById("1")).thenReturn(true);
+        when(doctorRepository.existsByFullName("abc")).thenReturn(true);
+
+        when(patientAppointmentRespsoitory.save(any(PatientAppointmentDocument.class))).thenAnswer(invocation -> {
+            PatientAppointmentDocument document = invocation.getArgument(0);
+            document.setId("1");
+            return document;
+        });
+
+        PatientAppointmentResponse response = patientService.bookAnAppointement(appointmemt);
+
+        ArgumentCaptor<PatientAppointmentDocument> captor = ArgumentCaptor.forClass(PatientAppointmentDocument.class);
+        verify(patientAppointmentRespsoitory).save(captor.capture());
+
+        PatientAppointmentDocument saved = captor.getValue();
+        when(patientAppointmentRespsoitory.findById("1")).thenReturn(Optional.of(saved));
+
+        String response1 = patientService.cancelAnAppointment("1");
+        assertEquals("1", response1);
+
+    }
+
+    @Test
+    void cancelAppointmentFailsForInvalidPatientId() {
+        when(patientAppointmentRespsoitory.findById("invalidId")).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> patientService.cancelAnAppointment("invalidId"))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    void cancelAppointmentFailsForNullPatientId() {
+        assertThatThrownBy(() -> patientService.cancelAnAppointment(null))
+                .isInstanceOf(BadRequestException.class);
+    }
+
+    @Test
+    void cancelAppointmentFailsForNEmptyPatientId() {
+        assertThatThrownBy(() -> patientService.cancelAnAppointment(""))
+                .isInstanceOf(BadRequestException.class);
+    }
+
 }

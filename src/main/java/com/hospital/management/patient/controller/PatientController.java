@@ -101,7 +101,7 @@ public class PatientController {
     @DeleteMapping(value = "/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR')")
     @Operation(summary = "delete a patient", description = "delete patient details. Requires ADMIN or existing DOCTOR role.")
-    @ApiResponse(responseCode = "200", description = "patient deleted", content = @Content(schema = @Schema(implementation = DoctorResponse.class)))
+    @ApiResponse(responseCode = "200", description = "patient deleted", content = @Content(schema = @Schema(implementation = PatientResponse.class)))
     @ApiResponse(responseCode = "400", description = "Validation failed", content = @Content)
     @ApiResponse(responseCode = "403", description = "Insufficient role", content = @Content)
     @ApiResponse(responseCode = "404", description = "patient not found", content = @Content)
@@ -111,14 +111,25 @@ public class PatientController {
 
     }
 
-    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("hasAnyRole('Patient')")
-    @Operation(summary = "Resgister a patient", description = "book an appointment for a patient . Requires Patientrole.")
-    @ApiResponse(responseCode = "200", description = "Patient appointment booked", content = @Content(schema = @Schema(implementation = PatientResponse.class)))
+    @PostMapping(value = "/book", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("hasRole('PATIENT')")
+    @Operation(summary = "book an appointment", description = "book an appointment for a patient . Requires Patientrole.")
+    @ApiResponse(responseCode = "200", description = "Patient appointment booked", content = @Content(schema = @Schema(implementation = PatientAppointmentResponse.class)))
     @ApiResponse(responseCode = "400", description = "Validation failed", content = @Content)
     @ApiResponse(responseCode = "401", description = "Missing or invalid token", content = @Content)
     @ApiResponse(responseCode = "403", description = "Insufficient role", content = @Content)
     public PatientAppointmentResponse bookAnAppointment(@Valid @RequestBody PatientAppointmentRequest request) {
         return patientService.bookAnAppointement(request);
     }
+
+    @DeleteMapping(value = "/appointment/{id}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("hasAnyRole('PATIENT','DOCTOR','ADMIN')")
+    @Operation(summary = "cancel an appointment", description = "cancel an appointment for a patient . Requires Patient,doctor,admin role.")
+    @ApiResponse(responseCode = "200", description = "Patient appointment booked", content = @Content(schema = @Schema(implementation = PatientAppointmentResponse.class)))
+    @ApiResponse(responseCode = "400", description = "Validation failed", content = @Content)
+    @ApiResponse(responseCode = "401", description = "Missing or invalid token", content = @Content)
+    @ApiResponse(responseCode = "403", description = "Insufficient role", content = @Content)
+    public String cancelAnAppointment(@PathVariable("id") String id) {
+        return patientService.cancelAnAppointment(id);
+}
 }

@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
 public record PatientAppointmentRequest(
         @NotBlank(message = "id is required") String id,
         @NotBlank(message = "doctorName is required") String doctorName,
-        @NotBlank(message = "reason is required") @Size(min = 1, max = 500, message = "Full name must be between 2 and 160 characters") String reason,
+        @NotBlank(message = "reason is required") @Size(min = 1, max = 500, message = "reason must be between 1 and 500 characters") String reason,
         LocalTime time)
 
 {
