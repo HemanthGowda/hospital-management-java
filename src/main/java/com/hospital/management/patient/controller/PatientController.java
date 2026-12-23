@@ -125,7 +125,7 @@ public class PatientController {
     @DeleteMapping(value = "/appointment/{id}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('PATIENT','DOCTOR','ADMIN')")
     @Operation(summary = "cancel an appointment", description = "cancel an appointment for a patient . Requires Patient,doctor,admin role.")
-    @ApiResponse(responseCode = "200", description = "Patient appointment booked", content = @Content(schema = @Schema(implementation = PatientAppointmentResponse.class)))
+    @ApiResponse(responseCode = "200", description = "Patient appointment cancelled", content = @Content(schema = @Schema(implementation = PatientAppointmentResponse.class)))
     @ApiResponse(responseCode = "400", description = "Validation failed", content = @Content)
     @ApiResponse(responseCode = "401", description = "Missing or invalid token", content = @Content)
     @ApiResponse(responseCode = "403", description = "Insufficient role", content = @Content)

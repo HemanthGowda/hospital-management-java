@@ -483,10 +483,10 @@ The cancelled appointment remembers that it is cancelled and no longer holds the
 
 ## API sketch
 
-- path- /api/v1/patients
+- path- /api/v1/patients/appointment/{id}
 - method->delete
 
-200- appointment removed
+200- appointment cancelled
 400 - validation failed
 403- Is unauthorized
 401 - Missing or invalid token
