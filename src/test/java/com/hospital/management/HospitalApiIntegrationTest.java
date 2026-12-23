@@ -64,6 +64,7 @@ class HospitalApiIntegrationTest extends MongoTestcontainersConfig {
 
   private String patientId;
   private String doctorId;
+  private String patientId2;
 
   @BeforeEach
   void setUp() {
@@ -90,6 +91,16 @@ class HospitalApiIntegrationTest extends MongoTestcontainersConfig {
     patientUser.setUpdatedAt(Instant.now());
     userRepository.save(patientUser);
 
+    UserDocument patientUser1 = new UserDocument();
+    patientUser.setEmail("patient1@hospital.local");
+    patientUser.setPasswordHash(passwordEncoder.encode("PatientPass2"));
+    patientUser.setFullName("Hospital Patient");
+    patientUser.setRoles(Set.of(Role.PATIENT));
+    patientUser.setEnabled(true);
+    patientUser.setCreatedAt(Instant.now());
+    patientUser.setUpdatedAt(Instant.now());
+    userRepository.save(patientUser);
+
     UserDocument DoctorUser = new UserDocument();
     DoctorUser.setEmail("doctor@hospital.local");
     DoctorUser.setPasswordHash(passwordEncoder.encode("DoctorPass1"));
@@ -109,6 +120,17 @@ class HospitalApiIntegrationTest extends MongoTestcontainersConfig {
     patient.setCreatedAt(Instant.now());
     patient.setUpdatedAt(Instant.now());
     patientId = patientRepository.save(patient).getId();
+
+    PatientDocument patient1 = new PatientDocument();
+    patient.setFullName("Seed Patient");
+    patient.setPrimaryDoctorId("doc1");
+    patient.setMedicalRecordNumber("MRN-100001");
+    patient.setDateOfBirth(LocalDate.of(1990, 1, 1));
+    patient.setGender(Gender.UNKNOWN);
+    patient.setNotes("A seeded patient");
+    patient.setCreatedAt(Instant.now());
+    patient.setUpdatedAt(Instant.now());
+    patientId2 = patientRepository.save(patient).getId();
 
     DoctorDocument doctor = new DoctorDocument();
     doctor.setfullName("doctor");
@@ -659,7 +681,7 @@ class HospitalApiIntegrationTest extends MongoTestcontainersConfig {
   }
 
   @Test
-  void patientCanCancelAnAppointment() throws Exception {
+  void patientCanCancelHisAppointment() throws Exception {
 
     String patientToken = login("patient@hospital.local", "PatientPass1");
 
@@ -669,6 +691,19 @@ class HospitalApiIntegrationTest extends MongoTestcontainersConfig {
         .content(validUpdatePayload()))
         .andExpect(status().isOk());
 
+  }
+
+  @Test
+  void patientCannotCancelAnotherPatientAppointment() throws Exception {
+
+    String patientToken = login("patient1@hospital.local", "PatientPass2");
+      mockMvc.perform(delete("/api/v1/patients/appointment/{id}", patientId)
+          .header(HttpHeaders.AUTHORIZATION, "Bearer " + patientToken)
+          .contentType(MediaType.APPLICATION_JSON)
+          .content(validUpdatePayload()))
+          .andExpect(status().isForbidden());
+     
+    
   }
 
   @Test

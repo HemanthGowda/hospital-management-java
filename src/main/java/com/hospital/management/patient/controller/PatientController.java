@@ -16,6 +16,8 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
+import java.nio.file.AccessDeniedException;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
@@ -123,13 +125,17 @@ public class PatientController {
     }
 
     @DeleteMapping(value = "/appointment/{id}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("hasAnyRole('PATIENT','DOCTOR','ADMIN')")
+    // @PreAuthorize("hasAnyRole('PATIENT','DOCTOR','ADMIN')")
+    // @PreAuthorize(value = "hasAuthority('ADMIN','DOCTOR')"
+    // + "or authentication.principal.equals(#post.user) ")
+    @PreAuthorize(value = "hasRole('PATIENT')" + "and authentication.principal.equals(#patientId) ")
+
     @Operation(summary = "cancel an appointment", description = "cancel an appointment for a patient . Requires Patient,doctor,admin role.")
     @ApiResponse(responseCode = "200", description = "Patient appointment cancelled", content = @Content(schema = @Schema(implementation = PatientAppointmentResponse.class)))
     @ApiResponse(responseCode = "400", description = "Validation failed", content = @Content)
     @ApiResponse(responseCode = "401", description = "Missing or invalid token", content = @Content)
     @ApiResponse(responseCode = "403", description = "Insufficient role", content = @Content)
-    public String cancelAnAppointment(@PathVariable("id") String id) {
+    public String cancelAnAppointment(String senderId, @PathVariable("id") String id) throws AccessDeniedException {
         return patientService.cancelAnAppointment(id);
-}
+    }
 }

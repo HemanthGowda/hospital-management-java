@@ -34,6 +34,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
+import java.nio.file.AccessDeniedException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
@@ -503,7 +504,7 @@ class PatientServiceTest {
     }
 
     @Test
-    void cancelAnAppointement() {
+    void cancelAnAppointement() throws AccessDeniedException {
         DoctorDocument doc = new DoctorDocument();
         doc.setId("doc-1");
         doc.setfullName("abc");
@@ -554,7 +555,7 @@ class PatientServiceTest {
     }
 
     @Test
-    void cancelAppointmentFailsForNEmptyPatientId() {
+    void cancelAppointmentFailsForEmptyPatientId() {
         assertThatThrownBy(() -> patientService.cancelAnAppointment(""))
                 .isInstanceOf(BadRequestException.class);
     }

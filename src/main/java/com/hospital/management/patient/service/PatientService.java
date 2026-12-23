@@ -28,6 +28,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.nio.file.AccessDeniedException;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -179,10 +180,10 @@ public class PatientService {
             throw new ResourceNotFoundException("doctor not found");
         }
 
-        // LocalTime present = LocalTime.now();
-        // if (request.time().isBefore(present)) {
-        //     throw new BadRequestException("wrong time");
-        // }
+        LocalTime present = LocalTime.now();
+        if (request.time().isBefore(present)) {
+            throw new BadRequestException("wrong time");
+        }
         PatientAppointmentDocument patient1 = new PatientAppointmentDocument();
         patient1.setId(request.id());
         patient1.setDoctorName(request.doctorName());
@@ -193,24 +194,24 @@ public class PatientService {
 
     }
 
-
-    public String cancelAnAppointment(String id){
-        if(id==null){
+    public String cancelAnAppointment(String id) {
+        if (id == null) {
             throw new BadRequestException("id must not be null");
         }
-        String appointmentId=id.trim();
+        String appointmentId = id.trim();
 
-        if(appointmentId.isEmpty()){
+        if (appointmentId.isEmpty()) {
             throw new BadRequestException("id is required");
         }
-         PatientAppointmentDocument patient = patientAppointmentRepository.findById(appointmentId)
+        PatientAppointmentDocument patient = patientAppointmentRepository.findById(appointmentId)
                 .orElseThrow(() -> new ResourceNotFoundException("appointment not found: " + appointmentId));
 
         patientAppointmentRepository.deleteById(appointmentId);
         return patient.getId();
-
-
     }
+
+    
+
     private String normalizeMedicalRecordNumber(String medicalRecordNumber) {
         return medicalRecordNumber.replace(" ", "").trim().toUpperCase(Locale.ROOT);
     }
